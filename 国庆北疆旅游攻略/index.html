@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国庆北疆旅游攻略 - 双方案选择</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 顶部横幅 -->
+    <header class="hero-banner">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="trip-badge">🚗 国庆自驾之旅</div>
+            <h1 class="hero-title">北疆双方案旅游攻略</h1>
+            <p class="hero-subtitle">金秋十月 · 穿越雪山草原 · 探秘人间仙境</p>
+            <div class="hero-info">
+                <div class="info-tag">
+                    <span class="tag-icon">📅</span>
+                    <span class="tag-text">9月30日 - 10月7日</span>
+                </div>
+                <div class="info-tag">
+                    <span class="tag-icon">👥</span>
+                    <span class="tag-text">4人同行</span>
+                </div>
+                <div class="info-tag">
+                    <span class="tag-icon">⏰</span>
+                    <span class="tag-text">8天7晚</span>
+                </div>
+            </div>
+
+            <!-- 方案切换器 -->
+            <div class="plan-switcher">
+                <div class="switcher-label">选择旅游方案</div>
+                <div class="switcher-buttons">
+                    <button class="plan-btn active" onclick="switchPlan(1)" id="plan1Btn">
+                        <span class="plan-btn-title">方案一</span>
+                        <span class="plan-btn-desc">乌鲁木齐-阿勒泰环线</span>
+                    </button>
+                    <button class="plan-btn" onclick="switchPlan(2)" id="plan2Btn">
+                        <span class="plan-btn-title">方案二</span>
+                        <span class="plan-btn-desc">乌鲁木齐-精河-阿勒泰环线</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 当前方案信息栏 -->
+    <div class="plan-info-bar">
+        <div class="plan-info-content">
+            <div class="plan-info-title" id="currentPlanTitle">方案一：乌鲁木齐-阿勒泰环线</div>
+            <div class="plan-info-desc" id="currentPlanDesc">7天6晚，先北后西，先游北疆后游赛里木湖</div>
+            <div class="plan-info-stats">
+                <div class="info-stat">
+                    <span class="stat-icon">📏</span>
+                    <span class="stat-value" id="totalDistance">~1650</span>
+                    <span class="stat-label">公里</span>
+                </div>
+                <div class="info-stat">
+                    <span class="stat-icon">⏱️</span>
+                    <span class="stat-value">~27</span>
+                    <span class="stat-label">小时车程</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <!-- 地图区域 -->
+        <section class="map-section">
+            <div class="section-header">
+                <h2>🗺️ 行程路线地图</h2>
+                <div class="map-controls">
+                    <button class="btn-control active" onclick="showAllRoutes()">全程路线</button>
+                    <button class="btn-control" onclick="playRouteAnimation()">▶ 动画演示</button>
+                    <button class="btn-control" onclick="resetMap()">重置视角</button>
+                </div>
+            </div>
+            <div class="map-wrapper">
+                <div id="map" class="map-container"></div>
+            </div>
+            <!-- 图例 -->
+            <div class="map-legend">
+                <div class="legend-title">图例说明</div>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <div class="legend-marker start-marker"></div>
+                        <span>出发/终点</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker spot-marker"></div>
+                        <span>精华景点</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker stay-marker"></div>
+                        <span>住宿地点</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line route-line"></div>
+                        <span>自驾路线</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 每日行程详情 -->
+        <section class="daily-routes-section">
+            <div class="section-header">
+                <h2>📍 每日行程详情</h2>
+                <div class="route-summary">
+                    <span class="summary-item"><strong>总里程</strong> <span id="summaryDistance">~1650公里</span></span>
+                    <span class="summary-item"><strong>总车程</strong> <span id="summaryDuration">约27小时</span></span>
+                </div>
+            </div>
+            <div class="daily-routes" id="dailyRoutes"></div>
+        </section>
+
+        <!-- 景点美食住宿三栏 -->
+        <section class="features-section">
+            <!-- 精华景点 -->
+            <div class="feature-card spots-card">
+                <div class="feature-header">
+                    <span class="feature-icon">🏔️</span>
+                    <h3>精华景点</h3>
+                </div>
+                <div class="feature-content" id="spotsList"></div>
+            </div>
+
+            <!-- 推荐美食 -->
+            <div class="feature-card food-card">
+                <div class="feature-header">
+                    <span class="feature-icon">🍜</span>
+                    <h3>推荐美食</h3>
+                </div>
+                <div class="feature-content" id="foodList"></div>
+            </div>
+
+            <!-- 住宿推荐 -->
+            <div class="feature-card stay-card">
+                <div class="feature-header">
+                    <span class="feature-icon">🏨</span>
+                    <h3>住宿推荐</h3>
+                </div>
+                <div class="feature-content" id="stayList"></div>
+            </div>
+        </section>
+
+        <!-- 旅游注意事项 -->
+        <section class="notice-section">
+            <div class="section-header">
+                <h2>⚠️ 旅游注意事项</h2>
+            </div>
+            <div class="notice-grid" id="noticeGrid"></div>
+        </section>
+
+        <!-- 费用预算 -->
+        <section class="budget-section">
+            <div class="section-header">
+                <h2>💰 费用预算参考（4人）</h2>
+            </div>
+            <div class="budget-content">
+                <div class="budget-item">
+                    <span class="budget-icon">🚗</span>
+                    <div class="budget-info">
+                        <span class="budget-label">油费/过路费</span>
+                        <span class="budget-value">约2000元</span>
+                    </div>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-icon">🔑</span>
+                    <div class="budget-info">
+                        <span class="budget-label">租车费用（8天）</span>
+                        <span class="budget-value">约4000-4800元</span>
+                    </div>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-icon">🏨</span>
+                    <div class="budget-info">
+                        <span class="budget-label">住宿费用</span>
+                        <span class="budget-value">约3000元</span>
+                    </div>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-icon">🎫</span>
+                    <div class="budget-info">
+                        <span class="budget-label">门票费用</span>
+                        <span class="budget-value">约1800元</span>
+                    </div>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-icon">🍜</span>
+                    <div class="budget-info">
+                        <span class="budget-label">餐饮费用</span>
+                        <span class="budget-value">约2000元</span>
+                    </div>
+                </div>
+                <div class="budget-total">
+                    <span class="total-label">人均预算</span>
+                    <span class="total-value">约3200-3400元</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 租车信息 -->
+        <section class="rental-section">
+            <div class="section-header">
+                <h2>🔑 租车信息</h2>
+            </div>
+            <div class="rental-content">
+                <div class="rental-cars">
+                    <h4>推荐车型</h4>
+                    <div class="car-grid">
+                        <div class="car-item">
+                            <div class="car-icon">🚙</div>
+                            <div class="car-name">方程豹豹5</div>
+                            <div class="car-tag">硬派越野</div>
+                        </div>
+                        <div class="car-item">
+                            <div class="car-icon">🚙</div>
+                            <div class="car-name">方程豹钛7</div>
+                            <div class="car-tag">新能源</div>
+                        </div>
+                        <div class="car-item">
+                            <div class="car-icon">🚙</div>
+                            <div class="car-name">哈佛猛龙新能源</div>
+                            <div class="car-tag">混动</div>
+                        </div>
+                        <div class="car-item">
+                            <div class="car-icon">🚙</div>
+                            <div class="car-name">长安深蓝G318</div>
+                            <div class="car-tag">增程</div>
+                        </div>
+                        <div class="car-item">
+                            <div class="car-icon">🚙</div>
+                            <div class="car-name">理想L7</div>
+                            <div class="car-tag">增程</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="rental-info-grid">
+                    <div class="rental-info-item">
+                        <div class="rental-label">📅 租期</div>
+                        <div class="rental-value">8天</div>
+                    </div>
+                    <div class="rental-info-item">
+                        <div class="rental-label">💰 预估费用</div>
+                        <div class="rental-value">500-600元/天（含保险）</div>
+                    </div>
+                    <div class="rental-info-item">
+                        <div class="rental-label">📱 租车平台</div>
+                        <div class="rental-value">神州租车、一嗨租车</div>
+                    </div>
+                    <div class="rental-info-item">
+                        <div class="rental-label">📝 费用包含</div>
+                        <div class="rental-value">基本保险、不限里程</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 详情弹窗 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content" id="modalContent">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>🌟 祝您旅途愉快！北疆风光无限，金秋正当时！</p>
+            <p class="footer-tip">💡 点击地图标记或行程卡片可查看详细信息，可切换不同方案对比</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js"></script>
+    <script src="data/travel-data.js"></script>
+</body>
+</html>
